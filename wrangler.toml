@@ -1,0 +1,45 @@
+name = "kizai-yoyaku"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+# Cloudflareの管理画面で変えた設定値を、次の公開で消さないようにする
+keep_vars = true
+
+# HTMLをそのまま読み込めるようにする
+[[rules]]
+type = "Text"
+globs = ["**/*.html"]
+fallthrough = true
+
+# 毎朝8:00（日本時間）＝前日23:00（UTC）に、その日の予約をDiscordへ流す
+[triggers]
+crons = ["0 23 * * *"]
+
+[observability]
+enabled = true
+
+# データベース（Cloudflare D1）。IDを書かなくても、初回の公開時に自動で作られます。
+# 表（テーブル）も初回アクセス時に自動で作られるので、SQLを手で実行する必要はありません。
+[[d1_databases]]
+binding = "DB"
+database_name = "kizai-yoyaku-db"
+
+
+# 設定値。「Deploy to Cloudflare」ボタンを押すと、この一覧が入力欄として表示されます。
+# あとから Cloudflare の管理画面（Workers & Pages → このWorker → 設定 → 変数とシークレット）でも変更できます。
+[vars]
+TEAM_NAME = ""             # チーム名（例: 〇〇大学 鳥人間 パイロット班）。画面の題名に使う
+PLACE = ""                 # 機材の場所（例: 格納庫）。空なら表示しない
+OPEN_TIME = "7:30"         # 予約できる時間帯（15分単位）
+CLOSE_TIME = "22:30"
+ADVANCE_DAYS = "14"        # 何日先まで予約できるか
+INITIAL_EQUIPMENT = ""     # 最初に登録する機材（カンマ区切り）。以後は Discord の /機材管理 で変更
+DISCORD_APP_ID = ""        # Discord Developer Portal → General Information → Application ID
+DISCORD_PUBLIC_KEY = ""    # 同じ画面の Public Key
+DISCORD_GUILD_ID = ""      # チームのDiscordサーバーID
+PILOT_ROLE_IDS = ""        # パイロットのロールID（複数はカンマ区切り）。空なら優先予約なし
+ADMIN_ROLE_IDS = ""        # 管理者のロールID（他人の予約を取り消せる）
+REMINDER_CHANNEL_ID = ""   # 毎朝8:00に当日の予約を流すチャンネルID（空なら NOTIFY_CHANNEL_ID、両方空なら流さない）
+NOTIFY_CHANNEL_ID = ""     # 上書きされた人にDMが届かない時の予備チャンネルID
+
+# 秘密の値（DISCORD_CLIENT_SECRET と DISCORD_BOT_TOKEN）はここに書かないこと。
+# Deployボタンの画面で入力するか、管理画面で種類「シークレット」として登録します（.dev.vars.example を参照）。

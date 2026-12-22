@@ -1,0 +1,70 @@
+{
+  "name": "kizai-yoyaku",
+  "version": "2.0.0",
+  "description": "鳥人間チーム向けのトレーニング機材予約システム（Cloudflare Workers + D1 + Discord）",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "test": "node --test \"test/**/*.test.mjs\""
+  },
+  "devDependencies": {
+    "wrangler": "^4.174.0"
+  },
+  "cloudflare": {
+    "label": "機材予約（Discord連携）",
+    "products": ["Workers", "D1"],
+    "categories": ["storage"],
+    "bindings": {
+      "DB": {
+        "description": "予約と機材を保存するデータベース。自動で作られるので、名前はそのままで構いません。"
+      },
+      "TEAM_NAME": {
+        "description": "チーム名。画面の題名に使います（例: `〇〇大学 鳥人間 パイロット班`）。空でも動きます。"
+      },
+      "PLACE": {
+        "description": "機材の置き場所（例: `格納庫`）。予約完了メッセージに表示します。空なら表示しません。"
+      },
+      "OPEN_TIME": {
+        "description": "予約できる最初の時刻（15分単位、例: `7:30`）。"
+      },
+      "CLOSE_TIME": {
+        "description": "予約できる最後の時刻（15分単位、例: `22:30`）。"
+      },
+      "ADVANCE_DAYS": {
+        "description": "何日先まで予約できるか（例: `14`）。"
+      },
+      "INITIAL_EQUIPMENT": {
+        "description": "最初に登録する機材の名前を**カンマ区切り**で（例: `ローラー台,エアロバイク`）。あとからDiscordの `/機材管理` でも追加できます。"
+      },
+      "DISCORD_APP_ID": {
+        "description": "Discord Developer Portal → **General Information** → **Application ID**。"
+      },
+      "DISCORD_PUBLIC_KEY": {
+        "description": "Discord Developer Portal → **General Information** → **Public Key**。"
+      },
+      "DISCORD_GUILD_ID": {
+        "description": "チームのDiscordサーバーのID（開発者モードでサーバー名を右クリック → IDをコピー）。"
+      },
+      "PILOT_ROLE_IDS": {
+        "description": "パイロット用ロールのID（複数はカンマ区切り）。パイロットはパイロット以外の予約を上書きできます。空なら上書きなし。"
+      },
+      "ADMIN_ROLE_IDS": {
+        "description": "管理者ロールのID（他人の予約を取り消せます）。空なら、予約を取り消せるのは本人だけです。機材の追加・停止（`/機材管理`）は、Discordの「サーバー管理」権限を持つ人が使えます。"
+      },
+      "REMINDER_CHANNEL_ID": {
+        "description": "毎朝8:00に当日の予約を流すチャンネルのID。空なら流しません。"
+      },
+      "NOTIFY_CHANNEL_ID": {
+        "description": "予約を上書きされた人にDMが届かなかった時に通知するチャンネルのID（任意）。"
+      },
+      "DISCORD_CLIENT_SECRET": {
+        "description": "Discord Developer Portal → **OAuth2** → **Client Secret**（Reset Secretで表示）。Webログインに使います。他人に見せないでください。"
+      },
+      "DISCORD_BOT_TOKEN": {
+        "description": "Discord Developer Portal → **Bot** → **Reset Token** で表示されるトークン。他人に見せないでください。"
+      }
+    }
+  }
+}

@@ -1,0 +1,8 @@
+# 秘密の値（他人に見せない・GitHubに載せない）
+# Deploy to Cloudflare ボタンの画面で入力するか、Cloudflareの管理画面で種類「シークレット」として登録します。
+
+# Discord Developer Portal → OAuth2 → Client Secret
+DISCORD_CLIENT_SECRET=
+
+# Discord Developer Portal → Bot → Reset Token
+DISCORD_BOT_TOKEN=

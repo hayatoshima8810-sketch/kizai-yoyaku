@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1d3557">
+<title>{{TITLE}}</title>
+<style>
+:root{--bg:#f4f6f9;--card:#fff;--ink:#1b2430;--sub:#5b6675;--line:#e2e6ec;--line2:#f0f2f5;--accent:#1d3557;--accent2:#e76f51;--mine:#2a9d8f;--danger:#c0392b}
+*{box-sizing:border-box}
+[hidden],.chip:empty{display:none!important}
+body{margin:0;font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;background:var(--bg);color:var(--ink);-webkit-tap-highlight-color:transparent}
+header{position:sticky;top:0;z-index:20;background:var(--accent);color:#fff;padding:10px 14px;display:flex;align-items:center;gap:8px}
+header h1{font-size:17px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip{font-size:12px;background:rgba(255,255,255,.15);padding:4px 8px;border-radius:999px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:40vw}
+header a{color:#fff;font-size:12px;opacity:.8}
+nav{position:sticky;top:44px;z-index:19;display:flex;background:var(--card);border-bottom:1px solid var(--line)}
+nav button{flex:1;border:0;background:none;padding:11px 4px;font-size:14px;color:var(--sub);border-bottom:3px solid transparent}
+nav button.on{color:var(--accent);border-bottom-color:var(--accent);font-weight:700}
+main{max-width:760px;margin:0 auto;padding:10px 10px 90px}
+.card{background:var(--card);border-radius:12px;padding:14px;margin-bottom:12px;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+.dates{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none}
+.dates::-webkit-scrollbar{display:none}
+.dates button{flex:0 0 auto;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:6px 10px;font-size:13px;line-height:1.2;color:var(--ink)}
+.dates small{display:block;font-size:11px;color:var(--sub)}
+.dates .on{background:var(--accent);color:#fff!important;border-color:var(--accent)}
+.dates .on small{color:#dde}
+.dates .sat{color:#1565c0}.dates .sun{color:#c62828}
+.dates i{display:block;width:5px;height:5px;border-radius:50%;background:var(--accent2);margin:3px auto 0}
+.legend{font-size:11px;color:var(--sub);margin:6px 2px 10px}
+.hw{position:sticky;top:var(--stick,88px);z-index:5;overflow:hidden;border-radius:12px 12px 0 0;border-bottom:1px solid var(--line);box-shadow:0 2px 4px rgba(0,0,0,.04)}
+.bw{overflow-x:auto;border-radius:0 0 12px 12px;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+.g{display:grid;grid-template-columns:40px repeat(var(--n),var(--cw));width:calc(40px + var(--n) * var(--cw));background:var(--card)}
+.g>:first-child{position:sticky;left:0;z-index:4;background:var(--card)}
+.g .h{font-size:12px;font-weight:700;text-align:center;padding:8px 2px;line-height:1.2;border-left:1px solid var(--line);word-break:break-all}
+.g .h:first-child{border-left:0}
+.ax,.col{position:relative;height:var(--h)}
+.col{border-left:1px solid var(--line);cursor:pointer;background:linear-gradient(var(--line) 1px,transparent 1px) 0 var(--o1)/100% 60px,linear-gradient(var(--line2) 1px,transparent 1px) 0 var(--o2)/100% 30px}
+.ax span{position:absolute;right:4px;font-size:10px;color:var(--sub);transform:translateY(-50%)}
+.past{position:absolute;left:0;right:0;top:0;background:repeating-linear-gradient(45deg,#eef0f3 0 6px,#f6f7f9 6px 12px);pointer-events:none}
+.now{position:absolute;left:0;right:0;border-top:2px solid var(--accent2);z-index:3;pointer-events:none}
+.blk{position:absolute;left:3px;right:3px;border-radius:6px;padding:3px 4px;font-size:11px;line-height:1.25;overflow:hidden;background:#cfd8e3;border-left:4px solid #6b7c93;z-index:2}
+.blk.mine{background:#d3f0ec;border-left-color:var(--mine)}
+.blk.pilot{border-left-color:#d4a017}
+.blk b{display:block;word-break:break-all;max-height:2.5em;overflow:hidden}
+.fab{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:30;background:var(--accent2);color:#fff;border:0;border-radius:999px;padding:15px 22px;font-size:16px;font-weight:700;box-shadow:0 4px 12px rgba(0,0,0,.25)}
+.bg{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:40;display:none;align-items:flex-end;justify-content:center}
+.bg.show{display:flex}
+.sheet{background:var(--card);width:100%;max-width:520px;border-radius:16px 16px 0 0;padding:18px 16px calc(20px + env(safe-area-inset-bottom));max-height:90vh;overflow:auto}
+.sheet h2{font-size:17px;margin:0 0 12px}
+label{display:block;font-size:12px;color:var(--sub);margin:10px 0 4px}
+select,input{width:100%;font-size:16px;padding:10px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink)}
+.row{display:flex;gap:10px}.row>div{flex:1}
+.btn{display:block;width:100%;border:0;border-radius:10px;padding:13px;font-size:16px;font-weight:700;margin-top:14px;background:var(--accent);color:#fff}
+.btn.sub{background:#e9edf2;color:var(--ink)}
+.btn.warn{background:var(--accent2)}
+.btn.danger{background:var(--danger)}
+.btn:disabled{opacity:.5}
+.err{color:var(--danger);font-size:14px;margin-top:10px;white-space:pre-wrap}
+.hint{font-size:13px;color:var(--sub);margin-top:8px}
+.item{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.item:last-child{border-bottom:0}
+.item .t{flex:1;font-size:14px}
+.item small{display:block;color:var(--sub);font-size:12px}
+.mini{border:0;border-radius:8px;padding:8px 12px;font-size:13px;background:#e9edf2;color:var(--ink)}
+.mini.danger{background:#fbe3e0;color:var(--danger)}
+.mini.save{background:var(--accent);color:#fff}
+.actual{width:84px!important;padding:6px!important;font-size:15px!important}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat{background:var(--bg);border-radius:10px;padding:10px;text-align:center}
+.stat b{display:block;font-size:20px;color:var(--accent)}
+.stat small{font-size:11px;color:var(--sub)}
+.login{text-align:center;padding:40px 16px}
+.login a{display:inline-block;background:#5865f2;color:#fff;text-decoration:none;padding:14px 26px;border-radius:10px;font-weight:700;font-size:16px}
+h3{font-size:15px;margin:0 0 8px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:90px;background:#222;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;z-index:60;display:none;max-width:90vw}
+</style>
+</head>
+<body>
+<header><h1 id="ttl"></h1><span class="chip" id="who"></span><a href="/logout" id="logout" hidden>ログアウト</a></header>
+<div id="app"></div>
+<div class="bg" id="bg"><div class="sheet" id="sheet"></div></div>
+<div class="toast" id="toast"></div>
+<script id="d" type="application/json">{{DATA}}</script>
+<script>
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => el.querySelectorAll(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const WEEK = "日月火水木金土";
+const fmtMin = (m) => `${Math.floor(m / 60)}:${String(m % 60).padStart(2, "0")}`;
+const fmtDur = (m) => { const h = Math.floor(m / 60), r = m % 60; return h ? (r ? `${h}時間${r}分` : `${h}時間`) : `${r}分`; };
+const addDays = (d, n) => { const [y, m, dd] = d.split("-").map(Number); return new Date(Date.UTC(y, m - 1, dd + n)).toISOString().slice(0, 10); };
+const wd = (d) => { const [y, m, dd] = d.split("-").map(Number); return new Date(Date.UTC(y, m - 1, dd)).getUTCDay(); };
+const fmtDate = (d) => { const [, m, dd] = d.split("-").map(Number); return `${m}/${dd}(${WEEK[wd(d)]})`; };
+const jst = () => new Date(Date.now() + 9 * 3600e3);
+const todayJst = () => jst().toISOString().slice(0, 10);
+const nowMin = () => { const d = jst(); return d.getUTCHours() * 60 + d.getUTCMinutes(); };
+
+// サーバーがHTMLに埋め込んだ初期データ（設定・ログイン中の人・機材・14日分の予約）
+const D = JSON.parse($("#d").textContent);
+const C = D.cfg, U = D.user;
+const S = { tab: "day", date: D.today, eq: D.equipment, rows: D.rows, at: Date.now() };
+const title = C.team ? `${C.team} 機材予約` : "機材予約";
+const eqName = (id) => S.eq.find((e) => e.id === id)?.name ?? "（停止中の機材）";
+
+async function call(path, opt = {}) {
+  const res = await fetch(path, { ...opt, headers: { "Content-Type": "application/json", "X-Requested-With": "kizai" } });
+  const data = await res.json().catch(() => ({}));
+  if (res.status === 401) { location.reload(); throw new Error("login"); }
+  if (!res.ok) { const e = new Error(data.error || "エラーが発生しました"); e.data = data; throw e; }
+  return data;
+}
+// 14日分の予約をまとめて取り直す（予約・キャンセルの後と、しばらくぶりに画面へ戻った時）
+async function reload() {
+  const t = todayJst();
+  const d = await call(`/api/range?from=${t}&to=${addDays(t, C.advanceDays)}`);
+  S.eq = d.equipment; S.rows = d.rows; S.at = Date.now();
+  if (S.date < t) S.date = t;
+}
+function toast(msg) { const t = $("#toast"); t.textContent = msg; t.style.display = "block"; clearTimeout(toast.t); toast.t = setTimeout(() => (t.style.display = "none"), 3000); }
+function openSheet(html) { $("#sheet").innerHTML = html; $("#bg").classList.add("show"); }
+function closeSheet() { $("#bg").classList.remove("show"); }
+$("#bg").addEventListener("click", (e) => { if (e.target.id === "bg") closeSheet(); });
+
+$("#ttl").textContent = "✈️ 機材予約"; // 画面が狭いので見出しは短く（チーム名はタブの題名とログイン画面に表示）
+if (!U) {
+  $("#app").innerHTML = `<main><div class="card login"><h2>${esc(title)}</h2><p>練習機材を予約できます。<br>Discordアカウントでログインしてください。</p><a href="/login">Discordでログイン</a></div></main>`;
+} else {
+  $("#who").textContent = `${U.name}${U.pilot ? " ✈️パイロット" : ""}`;
+  $("#logout").hidden = false;
+  $("#app").innerHTML = `<nav><button data-t="day">予約状況</button><button data-t="my">自分の予約</button><button data-t="stats">練習時間</button></nav><main id="main"></main><button class="fab" id="fab">＋ 予約</button>`;
+  $$("nav button").forEach((b) => (b.onclick = () => { S.tab = b.dataset.t; render(); }));
+  $("#fab").onclick = () => reserveSheet({});
+  document.addEventListener("visibilitychange", async () => {
+    if (document.visibilityState === "visible" && Date.now() - S.at > 60e3) { try { await reload(); if (S.tab === "day") renderDay(); } catch {} }
+  });
+  let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => S.tab === "day" && S.eq.length && drawTimeline(), 150); });
+  render();
+}
+
+function render() {
+  $$("nav button").forEach((b) => b.classList.toggle("on", b.dataset.t === S.tab));
+  $("#fab").hidden = !S.eq.length;
+  if (S.tab === "day") renderDay();
+  else if (S.tab === "my") renderMy();
+  else renderStats();
+}
+
+function renderDay() {
+  const main = $("#main");
+  const today = todayJst();
+  const has = new Set(S.rows.map((r) => r.date));
+  let chips = "";
+  for (let i = 0; i <= C.advanceDays; i++) {
+    const d = addDays(today, i), w = wd(d);
+    chips += `<button data-d="${d}" class="${d === S.date ? "on " : ""}${w === 0 ? "sun" : w === 6 ? "sat" : ""}">${i === 0 ? "今日" : i === 1 ? "明日" : WEEK[w]}<small>${fmtDate(d).replace(/\(.\)/, "")}</small>${has.has(d) ? "<i></i>" : ""}</button>`;
+  }
+  main.innerHTML = `<div class="dates">${chips}</div><div class="legend">空いている所をタップすると予約できます。緑＝自分の予約、✈️＝パイロット${C.place ? "　場所：" + esc(C.place) : ""}</div><div id="tl"></div>`;
+  $$(".dates button", main).forEach((b) => (b.onclick = () => { S.date = b.dataset.d; renderDay(); }));
+  $(".dates .on", main)?.scrollIntoView({ inline: "center", block: "nearest" });
+  if (!S.eq.length) { $("#tl").innerHTML = `<div class="card hint">機材がまだ登録されていません。管理者がDiscordで <b>/機材管理 追加</b> から登録してください。</div>`; return; }
+  drawTimeline();
+}
+
+// 時間の表（1分＝1px）。目盛り線はCSSの背景で描き、要素数を減らしている
+function drawTimeline() {
+  const H = C.close - C.open, n = S.eq.length;
+  const stick = $("header").offsetHeight + $("nav").offsetHeight;
+  const today = todayJst(), nm = nowMin();
+  const day = S.rows.filter((r) => r.date === S.date);
+  let head = `<div class="g" style="--n:${n}"><div class="h"></div>${S.eq.map((e) => `<div class="h">${esc(e.name)}</div>`).join("")}</div>`;
+  let axis = "";
+  for (let m = Math.ceil(C.open / 60) * 60; m <= C.close; m += 60) axis += `<span style="top:${m - C.open}px">${m / 60}:00</span>`;
+  const pastH = S.date < today ? H : S.date === today ? Math.max(0, Math.min(H, nm - C.open)) : 0;
+  const nowLine = S.date === today && nm > C.open && nm < C.close ? `<div class="now" style="top:${nm - C.open}px"></div>` : "";
+  let cols = "";
+  for (const e of S.eq) {
+    cols += `<div class="col" data-eq="${e.id}">${pastH ? `<div class="past" style="height:${pastH}px"></div>` : ""}${nowLine}`;
+    for (const r of day.filter((x) => x.equipment === e.id)) {
+      cols += `<div class="blk${r.user_id === U.id ? " mine" : ""}${r.is_pilot ? " pilot" : ""}" data-id="${r.id}" style="top:${r.start_min - C.open}px;height:${r.end_min - r.start_min - 2}px"><b>${r.is_pilot ? "✈️" : ""}${esc(r.user_name)}</b>${fmtMin(r.start_min)}-${fmtMin(r.end_min)}</div>`;
+    }
+    cols += `</div>`;
+  }
+  const o1 = (60 - (C.open % 60)) % 60, o2 = (30 - (C.open % 30)) % 30;
+  const tl = $("#tl");
+  // 列幅：画面に収まれば均等、機材が多いときは64pxにして横にスクロール（見出しも同じ幅にそろえる）
+  const cw = Math.max(64, Math.floor((tl.clientWidth - 40) / n));
+  head = head.replace('style="--n:', `style="--cw:${cw}px;--n:`);
+  tl.innerHTML = `<div class="hw" style="--stick:${stick}px">${head}</div><div class="bw"><div class="g" style="--cw:${cw}px;--n:${n};--h:${H}px;--o1:${o1}px;--o2:${o2}px"><div class="ax">${axis}</div>${cols}</div></div>`;
+  const hw = $(".hw", tl), bw = $(".bw", tl);
+  bw.onscroll = () => (hw.scrollLeft = bw.scrollLeft);
+  $$(".col", tl).forEach((col) => (col.onclick = (ev) => {
+    const blk = ev.target.closest(".blk");
+    if (blk) return blockInfo(day.find((r) => String(r.id) === blk.dataset.id));
+    const y = ev.clientY - col.getBoundingClientRect().top;
+    let start = C.open + Math.floor(y / C.step) * C.step;
+    start = Math.max(C.open, Math.min(C.close - C.step, start));
+    reserveSheet({ equipment: col.dataset.eq, date: S.date, start, end: Math.min(C.close, start + 60) });
+  }));
+}
+
+function blockInfo(r) {
+  if (!r) return;
+  const can = r.user_id === U.id || U.admin;
+  openSheet(`<h2>${r.is_pilot ? "✈️ " : ""}${esc(r.user_name)} さんの予約</h2>
+    <div>${esc(eqName(r.equipment))}<br>${fmtDate(r.date)} ${fmtMin(r.start_min)}〜${fmtMin(r.end_min)}（${fmtDur(r.end_min - r.start_min)}）<br><small>予約番号 #${r.id}・${r.source === "discord" ? "Discordから" : "Webから"}</small></div>
+    ${can ? `<button class="btn danger" id="cx">この予約をキャンセル</button>` : ""}<button class="btn sub" id="close">閉じる</button>`);
+  $("#close").onclick = closeSheet;
+  if (can) $("#cx").onclick = () => cancelConfirm(r.id);
+}
+
+function cancelConfirm(id) {
+  openSheet(`<h2>予約をキャンセルしますか？</h2><div>予約番号 #${id}</div><button class="btn danger" id="yes">キャンセルする</button><button class="btn sub" id="no">やめる</button>`);
+  $("#no").onclick = closeSheet;
+  $("#yes").onclick = async () => {
+    try { const d = await call(`/api/reservations/${id}`, { method: "DELETE" }); await reload(); toast(d.message); closeSheet(); render(); }
+    catch (e) { toast(e.message); }
+  };
+}
+
+const timeOpts = (from, to, sel) => { let o = ""; for (let m = from; m <= to; m += C.step) o += `<option value="${m}"${m === sel ? " selected" : ""}>${fmtMin(m)}</option>`; return o; };
+
+function reserveSheet(p) {
+  if (!S.eq.length) return;
+  const today = todayJst();
+  const date = p.date || S.date || today;
+  const equipment = p.equipment || S.eq[0].id;
+  let start = p.start;
+  if (start == null) {
+    start = date === today ? Math.max(C.open, Math.ceil(nowMin() / C.step) * C.step) : C.open;
+    start = Math.min(start, C.close - C.step);
+  }
+  const end = p.end ?? Math.min(C.close, start + 60);
+  let dOpts = "";
+  for (let i = 0; i <= C.advanceDays; i++) { const d = addDays(today, i); dOpts += `<option value="${d}"${d === date ? " selected" : ""}>${fmtDate(d)}${i === 0 ? " 今日" : i === 1 ? " 明日" : ""}</option>`; }
+  openSheet(`<h2>機材を予約</h2>
+    <label>機材</label><select id="eq">${S.eq.map((e) => `<option value="${e.id}"${e.id === equipment ? " selected" : ""}>${esc(e.name)}</option>`).join("")}</select>
+    <label>日付</label><select id="dt">${dOpts}</select>
+    <div class="row"><div><label>開始</label><select id="st">${timeOpts(C.open, C.close - C.step, start)}</select></div>
+    <div><label>終了</label><select id="en">${timeOpts(C.open + C.step, C.close, end)}</select></div></div>
+    <div class="hint" id="dur"></div><div class="err" id="err"></div>
+    <button class="btn" id="ok">予約する</button>
+    <button class="btn warn" id="ov" hidden>パイロット優先で上書き予約する</button>
+    <button class="btn sub" id="cancel">閉じる</button>`);
+  const upd = () => {
+    const s = +$("#st").value; let e = +$("#en").value;
+    if (e <= s) { e = Math.min(C.close, s + 60); $("#en").value = e; }
+    $("#dur").textContent = `利用時間：${fmtDur(e - s)}`;
+    $("#ov").hidden = true; $("#err").textContent = "";
+  };
+  ["#st", "#en", "#eq", "#dt"].forEach((s) => ($(s).onchange = upd));
+  upd();
+  $("#cancel").onclick = closeSheet;
+  const submit = async (override) => {
+    const body = { equipment: $("#eq").value, date: $("#dt").value, start: +$("#st").value, end: +$("#en").value, override };
+    $("#ok").disabled = true;
+    try {
+      const d = await call("/api/reservations", { method: "POST", body: JSON.stringify(body) });
+      await reload();
+      closeSheet();
+      toast(d.message + (d.bumped ? `（${d.bumped}件を上書き）` : ""));
+      S.date = body.date; S.tab = "day"; render();
+    } catch (e) {
+      $("#err").textContent = e.message;
+      if (e.data?.canOverride) { $("#ov").hidden = false; $("#err").textContent += "\nパイロットはこの予約を上書きできます（相手にDiscordで通知されます）。"; }
+    } finally { $("#ok").disabled = false; }
+  };
+  $("#ok").onclick = () => submit(false);
+  $("#ov").onclick = () => submit(true);
+}
+
+async function renderMy() {
+  const main = $("#main");
+  main.innerHTML = `<div class="card hint">読み込み中…</div>`;
+  let d;
+  try { d = await call("/api/my"); } catch (e) { main.innerHTML = `<div class="card">${esc(e.message)}</div>`; return; }
+  if (S.tab !== "my") return;
+  const nm = (r) => esc(r.equipment_name ?? r.equipment);
+  const up = d.upcoming.map((r) => `<div class="item"><div class="t">${fmtDate(r.date)} ${fmtMin(r.start_min)}〜${fmtMin(r.end_min)}<small>${nm(r)}・#${r.id}</small></div><button class="mini danger" data-cx="${r.id}">キャンセル</button></div>`).join("") || `<div class="hint">これからの予約はありません。</div>`;
+  const past = d.past.map((r) => { const plan = r.end_min - r.start_min; return `<div class="item"><div class="t">${fmtDate(r.date)} ${fmtMin(r.start_min)}〜${fmtMin(r.end_min)}<small>${nm(r)}・予約${plan}分${r.actual_min != null ? "・修正済み" : ""}</small></div><input class="actual" type="number" min="0" max="900" step="5" value="${r.actual_min ?? plan}" data-a="${r.id}">分<button class="mini save" data-sv="${r.id}">保存</button></div>`; }).join("") || `<div class="hint">まだ練習記録はありません。</div>`;
+  main.innerHTML = `<div class="card"><h3>これからの予約</h3>${up}</div>
+    <div class="card"><h3>練習記録（最近30件）</h3><div class="hint" style="margin:0 0 6px">予約時間がそのまま練習時間になります。実際の時間が違ったら修正して保存してください（使わなかった場合は0分）。</div>${past}</div>`;
+  $$("[data-cx]", main).forEach((b) => (b.onclick = () => cancelConfirm(b.dataset.cx)));
+  $$("[data-sv]", main).forEach((b) => (b.onclick = async () => {
+    const v = +$(`[data-a="${b.dataset.sv}"]`, main).value;
+    try { await call(`/api/reservations/${b.dataset.sv}`, { method: "PATCH", body: JSON.stringify({ actual_min: v }) }); toast("保存しました"); } catch (e) { toast(e.message); }
+  }));
+}
+
+async function renderStats() {
+  const main = $("#main");
+  main.innerHTML = `<div class="card hint">読み込み中…</div>`;
+  let s;
+  try { s = await call("/api/stats"); } catch (e) { main.innerHTML = `<div class="card">${esc(e.message)}</div>`; return; }
+  if (S.tab !== "stats") return;
+  const fy = +s.fyStart.slice(0, 4);
+  const h = (m) => (m / 60).toFixed(1);
+  const byEq = s.byEquip.map((x) => `<div class="item"><div class="t">${esc(x.equipment_name ?? x.equipment)}</div><div>${fmtDur(x.fy_min)}</div></div>`).join("");
+  main.innerHTML = `<div class="card"><h3>あなたの練習時間</h3><div class="stats">
+      <div class="stat"><b>${h(s.month_min)}</b><small>今月（時間）</small></div>
+      <div class="stat"><b>${h(s.fy_min)}</b><small>${fy}年度（時間）</small></div>
+      <div class="stat"><b>${h(s.total_min)}</b><small>累計（時間）・${s.sessions}回</small></div></div></div>
+    ${byEq ? `<div class="card"><h3>${fy}年度の機材ごとの時間</h3>${byEq}</div>` : ""}`;
+}
+</script>
+</body>
+</html>

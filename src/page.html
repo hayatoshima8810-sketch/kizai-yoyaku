@@ -66,10 +66,6 @@ select,input{width:100%;font-size:16px;padding:10px;border:1px solid var(--line)
 .mini.danger{background:#fbe3e0;color:var(--danger)}
 .mini.save{background:var(--accent);color:#fff}
 .actual{width:84px!important;padding:6px!important;font-size:15px!important}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.stat{background:var(--bg);border-radius:10px;padding:10px;text-align:center}
-.stat b{display:block;font-size:20px;color:var(--accent)}
-.stat small{font-size:11px;color:var(--sub)}
 .login{text-align:center;padding:40px 16px}
 .login a{display:inline-block;background:#5865f2;color:#fff;text-decoration:none;padding:14px 26px;border-radius:10px;font-weight:700;font-size:16px}
 h3{font-size:15px;margin:0 0 8px}
@@ -128,7 +124,7 @@ if (!U) {
 } else {
   $("#who").textContent = `${U.name}${U.pilot ? " ✈️パイロット" : ""}`;
   $("#logout").hidden = false;
-  $("#app").innerHTML = `<nav><button data-t="day">予約状況</button><button data-t="my">自分の予約</button><button data-t="stats">練習時間</button></nav><main id="main"></main><button class="fab" id="fab">＋ 予約</button>`;
+  $("#app").innerHTML = `<nav><button data-t="day">予約状況</button><button data-t="my">自分の予約</button></nav><main id="main"></main><button class="fab" id="fab">＋ 予約</button>`;
   $$("nav button").forEach((b) => (b.onclick = () => { S.tab = b.dataset.t; render(); }));
   $("#fab").onclick = () => reserveSheet({});
   document.addEventListener("visibilitychange", async () => {
@@ -142,8 +138,7 @@ function render() {
   $$("nav button").forEach((b) => b.classList.toggle("on", b.dataset.t === S.tab));
   $("#fab").hidden = !S.eq.length;
   if (S.tab === "day") renderDay();
-  else if (S.tab === "my") renderMy();
-  else renderStats();
+  else renderMy();
 }
 
 function renderDay() {
@@ -285,22 +280,6 @@ async function renderMy() {
     const v = +$(`[data-a="${b.dataset.sv}"]`, main).value;
     try { await call(`/api/reservations/${b.dataset.sv}`, { method: "PATCH", body: JSON.stringify({ actual_min: v }) }); toast("保存しました"); } catch (e) { toast(e.message); }
   }));
-}
-
-async function renderStats() {
-  const main = $("#main");
-  main.innerHTML = `<div class="card hint">読み込み中…</div>`;
-  let s;
-  try { s = await call("/api/stats"); } catch (e) { main.innerHTML = `<div class="card">${esc(e.message)}</div>`; return; }
-  if (S.tab !== "stats") return;
-  const fy = +s.fyStart.slice(0, 4);
-  const h = (m) => (m / 60).toFixed(1);
-  const byEq = s.byEquip.map((x) => `<div class="item"><div class="t">${esc(x.equipment_name ?? x.equipment)}</div><div>${fmtDur(x.fy_min)}</div></div>`).join("");
-  main.innerHTML = `<div class="card"><h3>あなたの練習時間</h3><div class="stats">
-      <div class="stat"><b>${h(s.month_min)}</b><small>今月（時間）</small></div>
-      <div class="stat"><b>${h(s.fy_min)}</b><small>${fy}年度（時間）</small></div>
-      <div class="stat"><b>${h(s.total_min)}</b><small>累計（時間）・${s.sessions}回</small></div></div></div>
-    ${byEq ? `<div class="card"><h3>${fy}年度の機材ごとの時間</h3>${byEq}</div>` : ""}`;
 }
 </script>
 </body>

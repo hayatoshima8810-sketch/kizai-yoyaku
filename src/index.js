@@ -1,6 +1,6 @@
 import { getConfig, appTitle } from "./config.js";
 import { nowJst, isValidDate, addDays, diffDays } from "./time.js";
-import { UserError, createReservation, cancelReservation, setActual, rangeStmt, myLists, userStats, describe } from "./reservations.js";
+import { UserError, createReservation, cancelReservation, setActual, rangeStmt, myLists, describe } from "./reservations.js";
 import { equipmentStmt } from "./equipment.js";
 import { verifyDiscordRequest, handleInteraction, notifyBumped, morningReminder, registerCommands, COMMANDS_HASH } from "./discord.js";
 import { getSessionUser, startLogin, finishLogin, clearSessionCookie, makeSessionCookie, htmlMessage } from "./auth.js";
@@ -102,7 +102,6 @@ async function api(request, env, ctx, url) {
     }
   }
   if (path === "/api/my" && request.method === "GET") return json(await myLists(db, user.id, now));
-  if (path === "/api/stats" && request.method === "GET") return json(await userStats(db, user.id, now));
   return json({ error: "Not found" }, 404);
 }
 
